@@ -1,0 +1,28 @@
+services:
+  cellar:
+    container_name: dragon-tap_cellar
+    build: ./cellar
+    ports:
+      - "4183:5432"
+    volumes:
+      - dragon-tap_cellar:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: dragontap
+      POSTGRES_PASSWORD: dragontap
+      POSTGRES_DB: dragontap
+    networks:
+      - dragon-tap_net
+
+  innkeeper:
+    container_name: dragon-tap_innkeeper
+    build: ./innkeeper-java
+    ports:
+      - "4181:4181"
+    environment:
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+
+
+volumes:
+  - dragon-tap_cellar:
+networks:
+  - dragon-tap_net:
