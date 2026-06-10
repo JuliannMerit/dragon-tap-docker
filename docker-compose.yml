@@ -32,9 +32,24 @@ services:
         condition: service_healthy
     networks:
       - dragon-tap_net
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -qO- http://localhost:4181/api/health || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-
+  board:
+    container_name: dragon-tap_board
+    build: ./board-react
+    ports:
+      - "4182:4182"
+    networks:
+        - dragon-tap_net
+    depends_on:
+      innkeeper:
+        condition: service_healthy
 volumes:
   dragon-tap_cellar:
 networks:
   dragon-tap_net:
+    driver: bridge
