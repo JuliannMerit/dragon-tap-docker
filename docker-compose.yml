@@ -7,11 +7,16 @@ services:
     volumes:
       - dragon-tap_cellar:/var/lib/postgresql/data
     environment:
-      POSTGRES_USER: dragontap
-      POSTGRES_PASSWORD: dragontap
-      POSTGRES_DB: dragontap
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     networks:
       - dragon-tap_net
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   innkeeper:
     container_name: dragon-tap_innkeeper
@@ -20,9 +25,16 @@ services:
       - "4181:4181"
     environment:
       SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+    depends_on:
+      cellar:
+        condition: service_healthy
+    networks:
+      - dragon-tap_net
 
 
 volumes:
-  - dragon-tap_cellar:
+  dragon-tap_cellar:
 networks:
-  - dragon-tap_net:
+  dragon-tap_net:
