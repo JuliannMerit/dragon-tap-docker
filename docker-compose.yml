@@ -2,8 +2,6 @@ services:
   cellar:
     container_name: dragon-tap_cellar
     build: ./cellar
-    ports:
-      - "4183:5432"
     volumes:
       - dragon-tap_cellar:/var/lib/postgresql/data
     environment:
@@ -21,8 +19,6 @@ services:
   innkeeper:
     container_name: dragon-tap_innkeeper
     build: ./innkeeper-java
-    ports:
-      - "4181:4181"
     environment:
       SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
       SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
@@ -41,13 +37,30 @@ services:
   board:
     container_name: dragon-tap_board
     build: ./board-react
-    ports:
-      - "4182:4182"
     networks:
         - dragon-tap_net
     depends_on:
       innkeeper:
         condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "-qO-", "http://127.0.0.1:4182/" ]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  gatekeeper:
+    container_name: dragon-tap_gatekeeper
+    build: ./gatekeeper
+    ports:
+      - "80:80"          # ← seul service exposé vers l'hôte
+    depends_on:
+      board:
+        condition: service_healthy
+    networks:
+      - dragon-tap_net
+    healthcheck:
+      test: [ "CMD", "wget", "-qO-", "http://localhost:80/" ]
 volumes:
   dragon-tap_cellar:
 networks:
